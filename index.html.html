@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07130f">
+  <meta name="description" content="Особенное рождественское письмо.">
+  <title>Особенное письмо</title>
+  <style>
+    :root {
+      --night: #07130f;
+      --night-2: #0c2119;
+      --gold: #d8bd7a;
+      --gold-soft: #f0dfb0;
+      --cream: #f4ecd9;
+      --ink: #342d22;
+      --muted: #a9a28f;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--night); }
+    body {
+      margin: 0; min-height: 100svh; overflow-x: hidden;
+      color: var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(35,83,60,.35), transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(155,116,48,.12), transparent 50%),
+        linear-gradient(160deg, #07130f 0%, #0b1c15 55%, #050d0a 100%);
+    }
+    button { font: inherit; }
+    .scene {
+      min-height: 100svh; position: relative; display: grid; place-items: center;
+      padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      isolation: isolate;
+    }
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: .12;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+    }
+    .stars, .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .stars { z-index: -1; }
+    .star {
+      position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #f4e6bd;
+      opacity: .25; box-shadow: 0 0 8px 2px rgba(240,223,176,.35);
+      animation: twinkle var(--duration, 4s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { to { opacity: .85; transform: scale(1.7); } }
+    .snow { z-index: 3; }
+    .flake {
+      position: absolute; top: -12px; color: rgba(255,255,255,.7); font-size: var(--size, 10px);
+      animation: fall var(--time, 12s) linear infinite; opacity: var(--opacity, .55);
+      left: var(--left, 50%); filter: blur(var(--blur, 0px));
+    }
+    @keyframes fall {
+      0% { transform: translate3d(0,-5vh,0) rotate(0); }
+      100% { transform: translate3d(var(--drift, 25px),110vh,0) rotate(260deg); }
+    }
+    .glow {
+      position: absolute; width: min(78vw, 460px); aspect-ratio: 1; border-radius: 50%;
+      background: rgba(194,157,83,.10); filter: blur(75px); pointer-events: none;
+      top: 48%; left: 50%; transform: translate(-50%,-50%); transition: opacity 1s;
+    }
+    .content { width: min(100%, 560px); position: relative; z-index: 2; text-align: center; }
+    .eyebrow {
+      color: var(--gold); font: 10px/1.5 Arial, sans-serif; letter-spacing: .34em;
+      text-transform: uppercase; margin-bottom: 24px;
+    }
+    h1 {
+      font-weight: 400; font-size: clamp(36px, 9vw, 62px); line-height: 1.08;
+      letter-spacing: -.035em; margin: 0 auto 18px; max-width: 520px;
+      text-wrap: balance;
+    }
+    .intro-copy {
+      color: #c3c0ae; font-size: 16px; line-height: 1.7; max-width: 340px;
+      margin: 0 auto 34px;
+    }
+    .ornament { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 26px; }
+    .ornament::before, .ornament::after { content: ""; height: 1px; width: 42px; background: linear-gradient(90deg, transparent, rgba(216,189,122,.7)); }
+    .ornament::after { transform: scaleX(-1); }
+    .ornament span { color: var(--gold); font-size: 13px; }
+    .primary {
+      appearance: none; border: 1px solid rgba(216,189,122,.72); color: #f5e8c8;
+      background: linear-gradient(135deg, rgba(173,137,68,.22), rgba(75,94,64,.18));
+      border-radius: 999px; padding: 15px 25px; min-width: 205px; cursor: pointer;
+      letter-spacing: .04em; font-size: 14px; transition: transform .25s, background .25s, box-shadow .25s;
+      box-shadow: 0 0 0 5px rgba(216,189,122,.035), 0 10px 35px rgba(0,0,0,.2);
+    }
+    .primary:hover { transform: translateY(-2px); background: rgba(173,137,68,.3); box-shadow: 0 0 28px rgba(216,189,122,.13); }
+    .primary:active { transform: scale(.98); }
+    .hint { margin-top: 18px; font: 10px Arial, sans-serif; color: #777e70; letter-spacing: .12em; }
+    .hidden { display: none !important; }
+    .letter-stage { perspective: 1100px; padding-top: 12px; }
+    .envelope-wrap {
+      width: min(82vw, 370px); height: 246px; margin: 30px auto 28px; position: relative;
+      filter: drop-shadow(0 22px 35px rgba(0,0,0,.35)); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .envelope {
+      position: absolute; inset: 0; border-radius: 5px 5px 12px 12px;
+      background: linear-gradient(145deg, #e5d6b7, #bba77e);
+      overflow: visible;
+    }
+    .envelope::before {
+      content: ""; position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(145deg, transparent 49.5%, rgba(111,83,48,.24) 50%, transparent 50.6%),
+                  linear-gradient(35deg, transparent 49.5%, rgba(111,83,48,.19) 50%, transparent 50.6%);
+      border-radius: inherit; pointer-events: none;
+    }
+    .env-back { position: absolute; inset: 0; background: #cbb991; border-radius: inherit; }
+    .paper {
+      position: absolute; z-index: 1; left: 7%; width: 86%; height: 90%; bottom: 4%;
+      background: linear-gradient(120deg, #fbf5e7, #eee3ca); color: var(--ink);
+      display: grid; place-items: center; transition: transform 1.15s cubic-bezier(.2,.8,.2,1), bottom 1.15s;
+      box-shadow: 0 2px 8px rgba(44,30,12,.16); border: 1px solid rgba(122,93,49,.16);
+    }
+    .paper::before { content: "✦"; color: #a78c55; font-size: 26px; }
+    .flap {
+      position: absolute; z-index: 3; inset: 0 0 auto; height: 58%;
+      background: linear-gradient(145deg, #e8d9bb, #c8b58e);
+      clip-path: polygon(0 0,100% 0,50% 100%); transform-origin: top; transition: transform .9s ease;
+      backface-visibility: hidden;
+    }
+    .seal {
+      position: absolute; z-index: 4; left: 50%; top: 48%; transform: translate(-50%,-50%);
+      width: 49px; height: 49px; border-radius: 50%;
+      display: grid; place-items: center; color: #e7c98a; font-size: 22px;
+      background: radial-gradient(circle at 35% 30%, #a84c36, #6e201e 70%);
+      border: 2px solid rgba(226,188,121,.7); box-shadow: 0 3px 9px rgba(55,20,12,.3);
+      transition: opacity .3s, transform .5s;
+    }
+    .envelope-wrap.open .flap { transform: rotateX(180deg); z-index: 0; }
+    .envelope-wrap.open .seal { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
+    .envelope-wrap.open .paper { transform: translateY(-112px); bottom: 12%; }
+    .tap-note { color: #aaa894; font-size: 13px; margin: 0 0 22px; }
+    .letter-card {
+      color: var(--ink); text-align: left; width: min(100%, 490px); margin: 0 auto;
+      padding: clamp(28px, 7vw, 45px) clamp(24px, 7vw, 48px);
+      background:
+        radial-gradient(ellipse at 0 0, rgba(190,157,99,.13), transparent 55%),
+        linear-gradient(135deg, #f8f1e2, #eee2c8);
+      border: 1px solid rgba(217,190,133,.7); box-shadow: 0 25px 70px rgba(0,0,0,.28);
+      position: relative; animation: cardIn 1s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .letter-card::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(151,119,67,.24); pointer-events: none; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
+    .letter-top { text-align: center; color: #967947; font: 9px Arial,sans-serif; letter-spacing: .28em; text-transform: uppercase; margin-bottom: 30px; }
+    .letter-card h2 { font-size: clamp(27px, 7vw, 34px); font-weight: 400; margin: 0 0 24px; color: #453a2b; }
+    .letter-card p { font-size: clamp(17px, 4.4vw, 19px); line-height: 1.75; margin: 0 0 19px; color: #514638; }
+    .letter-card .gym { font-style: italic; color: #755c36; }
+    .signature { text-align: right; color: #9a7a43; font-size: 20px; margin-top: 28px; }
+    .letter-footer { text-align: center; margin: 26px 0 0; color: #b6a47d; font-size: 14px; }
+    .end-note { margin: 28px auto 0; color: #c8c0aa; font-size: 14px; line-height: 1.7; max-width: 330px; }
+    .restart { margin-top: 22px; background: none; border: 0; color: #a99b78; font: 11px Arial,sans-serif; letter-spacing: .12em; cursor: pointer; padding: 10px; }
+    .fade-in { animation: fadeIn .8s ease both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @media (max-height: 700px) {
+      .scene { padding-top: 22px; padding-bottom: 22px; }
+      .envelope-wrap { margin-top: 18px; margin-bottom: 20px; height: 210px; }
+      .letter-card { padding-top: 28px; padding-bottom: 28px; }
+      .letter-card p { line-height: 1.58; margin-bottom: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="scene">
+    <div class="glow" aria-hidden="true"></div>
+
+    <section class="content" id="intro">
+      <div class="eyebrow">A little christmas magic</div>
+      <div class="ornament"><span>✧</span></div>
+      <h1>Для тебя<br>кое-что приготовили</h1>
+      <p class="intro-copy">В эту зимнюю ночь нашлось одно письмо, которое обязательно должно попасть именно к тебе.</p>
+      <button class="primary" id="begin">Открыть послание</button>
+      <div class="hint">ОДНО МАЛЕНЬКОЕ ПИСЬМО · ОДНО БОЛЬШОЕ ПОЖЕЛАНИЕ</div>
+    </section>
+
+    <section class="content letter-stage hidden" id="envelopeStage">
+      <div class="eyebrow fade-in">A letter for you</div>
+      <h1 class="fade-in" style="font-size:clamp(30px,7vw,45px)">Кажется, это тебе</h1>
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Открыть конверт">
+        <div class="envelope">
+          <div class="env-back"></div>
+          <div class="paper"></div>
+          <div class="flap"></div>
+          <div class="seal">✦</div>
+        </div>
+      </div>
+      <p class="tap-note" id="tapNote">Нажми на конверт, чтобы открыть</p>
+      <button class="primary hidden" id="readLetter">Прочитать письмо</button>
+    </section>
+
+    <section class="content hidden" id="letterStage">
+      <article class="letter-card">
+        <div class="letter-top">A special christmas letter</div>
+        <h2>Дорогой Дедушка Мороз!</h2>
+        <p>Я не прошу многого. Всего лишь здоровья, счастья, сил и амбиций — не только для себя, но и для всех, кто мне по-настоящему дорог.</p>
+        <p>И, конечно, продлить абонемент в спортзале.</p>
+        <p>На этом всё. Большое спасибо!</p>
+        <div class="signature">С благодарностью ✦</div>
+        <div class="letter-footer">❧ &nbsp; С теплом и верой в чудеса &nbsp; ❧</div>
+      </article>
+      <p class="end-note fade-in">Пусть всё самое хорошее обязательно сбудется.</p>
+      <button class="restart" id="restart">ПРОЧИТАТЬ ЕЩЁ РАЗ</button>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const intro = $('intro'), envelopeStage = $('envelopeStage'), letterStage = $('letterStage');
+      const envelope = $('envelope'), readLetter = $('readLetter'), tapNote = $('tapNote');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Small, lightweight star field and snowfall; no external libraries or assets.
+      const stars = $('stars'), snow = $('snow');
+      for (let i = 0; i < 48; i++) {
+        const s = document.createElement('i');
+        s.className = 'star';
+        s.style.left = (Math.random() * 100) + '%';
+        s.style.top = (Math.random() * 100) + '%';
+        s.style.setProperty('--duration', (3 + Math.random() * 5) + 's');
+        s.style.animationDelay = (-Math.random() * 6) + 's';
+        stars.appendChild(s);
+      }
+      for (let i = 0; i < (reduced ? 8 : 30); i++) {
+        const f = document.createElement('i');
+        f.className = 'flake';
+        f.textContent = Math.random() > .5 ? '·' : '✧';
+        f.style.setProperty('--left', (Math.random() * 100) + '%');
+        f.style.setProperty('--size', (7 + Math.random() * 12) + 'px');
+        f.style.setProperty('--time', (9 + Math.random() * 13) + 's');
+        f.style.setProperty('--drift', (-35 + Math.random() * 70) + 'px');
+        f.style.setProperty('--opacity', (.2 + Math.random() * .55));
+        f.style.animationDelay = (-Math.random() * 20) + 's';
+        snow.appendChild(f);
+      }
+
+      $('begin').addEventListener('click', () => {
+        intro.classList.add('hidden');
+        envelopeStage.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      function openEnvelope() {
+        if (envelope.classList.contains('open')) return;
+        envelope.classList.add('open');
+        tapNote.textContent = 'Письмо уже внутри';
+        window.setTimeout(() => readLetter.classList.remove('hidden'), 850);
+      }
+      envelope.addEventListener('click', openEnvelope);
+      envelope.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      readLetter.addEventListener('click', () => {
+        envelopeStage.classList.add('hidden');
+        letterStage.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      $('restart').addEventListener('click', () => {
+        letterStage.classList.add('hidden');
+        envelopeStage.classList.add('hidden');
+        intro.classList.remove('hidden');
+        envelope.classList.remove('open');
+        readLetter.classList.add('hidden');
+        tapNote.textContent = 'Нажми на конверт, чтобы открыть';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+</body>
+</html>
